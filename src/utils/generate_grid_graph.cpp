@@ -92,6 +92,7 @@ int main(int argc, char* argv[]) {
         break;
       case 'f':
         f = atof(optarg);
+        break;
       case 'o':
         output_path = optarg;
         break;
