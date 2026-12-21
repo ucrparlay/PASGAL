@@ -2,7 +2,7 @@
 #include <climits>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "reach.h"
 #include "parlay/sequence.h"
 #include "parlay/slice.h"

@@ -1,7 +1,7 @@
 #include <set>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/parallel.h"
 #include "parlay/primitives.h"
 #include "parlay/sequence.h"
@@ -47,20 +47,26 @@ class KCore {
       log2_error_factor / (init_reduce_ratio * init_reduce_ratio);
 
   const Graph &G;
-  sequence<hashbag<NodeId>> buckets;
+  sequence<Bag<NodeId>> buckets;
   sequence<NodeId> frontier;
   sequence<NodeId> coreness;
   sequence<bool> alive;
   sequence<bool> sample_mode;
   sequence<Sampler> samplers;
-  hashbag<NodeId> counting_bag;
+  Bag<NodeId> counting_bag;
 
  public:
   KCore() = delete;
-  KCore(const Graph &_G) : G(_G), counting_bag(G.n) {
+  // A sampler fires once per reset, so counting_bag gets each vertex at
+  // most once between packs.
+  KCore(const Graph &_G) : G(_G), counting_bag(make_bag<NodeId>(G.n)) {
     size_t n = G.n;
-    buckets = sequence<hashbag<NodeId>>(
-        num_single_buckets + num_intermediate_buckets, hashbag<NodeId>(n));
+    // A vertex can land in the same bucket more than once between packs
+    // (count_vertex re-buckets sampled vertices), so keep the 2n bound
+    // that hashbag(n) provides (2n-4n slots).
+    buckets = sequence<Bag<NodeId>>(
+        num_single_buckets + num_intermediate_buckets,
+        make_bag<NodeId>(n, 2 * n));
     frontier = sequence<NodeId>::uninitialized(n);
     coreness = sequence<NodeId>::uninitialized(n);
     alive = sequence<bool>::uninitialized(n);

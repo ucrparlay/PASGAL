@@ -3,7 +3,7 @@
 #include <queue>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/sequence.h"
 #include "parlay/slice.h"
 #include "utils.h"
@@ -25,7 +25,7 @@ class MULTI_REACH {
 
   static constexpr size_t LOCAL_QUEUE_SIZE = 512;
 
-  hashbag<NodeId> bag;
+  Bag<NodeId> bag;
   sequence<NodeId> frontier;
   sequence<bool> bits;
   NodeId n_frontier;
@@ -35,7 +35,8 @@ class MULTI_REACH {
  public:
   size_t r; // number of rounds
   MULTI_REACH() = delete;
-  MULTI_REACH(size_t _n, size_t _m) : bag(_n), n(_n), m(_m) {
+  MULTI_REACH(size_t _n, size_t _m)
+      : bag(make_bag<NodeId>(_n)), n(_n), m(_m) {
     frontier=sequence<NodeId>::uninitialized(n);
     bits=sequence<bool>(m,false);
   }
@@ -115,7 +116,12 @@ class MULTI_REACH {
           }
         }
       },1);
-      if (table.overfull){return false;}
+      if (table.overfull){
+        // Drop this attempt's frontier: multi_reach_safe retries with a
+        // larger table, and stale entries would otherwise leak into it.
+        bag.clear();
+        return false;
+      }
       n_frontier = bag.pack_into(frontier);
       parlay::for_each(frontier.cut(0, n_frontier),[&](NodeId v){bits[v]=false;});
       t.next("subround time");

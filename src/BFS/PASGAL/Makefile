@@ -34,6 +34,11 @@ ifdef STDALLOC
 CPPFLAGS += -DPARLAY_USE_STD_ALLOC
 endif
 
+# Use the original hashbag instead of chunkbag for frontiers
+ifdef HASHBAG
+CPPFLAGS += -DUSE_HASHBAG
+endif
+
 all: bfs seq-bfs bfs_test
 
 bfs:	bfs.cpp bfs.h seq-bfs.h

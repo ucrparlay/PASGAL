@@ -3,7 +3,7 @@
 #include <queue>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/sequence.h"
 #include "parlay/slice.h"
 #include "utils.h"
@@ -23,7 +23,7 @@ class REACH {
   static constexpr size_t BLOCK_SIZE = 1024;
 
 
-  hashbag<NodeId> bag;
+  Bag<NodeId> bag;
   sequence<NodeId> frontier;
   sequence<bool> dense_frontier;
   NodeId n_frontier;
@@ -31,7 +31,7 @@ class REACH {
  public:
   size_t num_round;
   REACH() = delete;
-  REACH(size_t n) : bag(n) {
+  REACH(size_t n) : bag(make_bag<NodeId>(n)) {
     frontier=sequence<NodeId>::uninitialized(n);
     dense_frontier = sequence<bool>::uninitialized(n);
   }

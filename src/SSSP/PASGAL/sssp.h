@@ -2,7 +2,7 @@
 #include <climits>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/parallel.h"
 #include "parlay/sequence.h"
 #include "parlay/utilities.h"
@@ -30,7 +30,7 @@ class SSSP {
   const Graph &G;
   bool sparse;
   size_t frontier_size;
-  hashbag<NodeId> bag;
+  Bag<NodeId> bag;
   sequence<EdgeTy> dist;
   sequence<NodeId> frontier;
   sequence<atomic<bool>> in_frontier;
@@ -186,7 +186,7 @@ class SSSP {
 
  public:
   SSSP() = delete;
-  SSSP(const Graph &_G) : G(_G), bag(G.n) {
+  SSSP(const Graph &_G) : G(_G), bag(make_bag<NodeId>(G.n)) {
     dist = sequence<EdgeTy>::uninitialized(G.n);
     frontier = sequence<NodeId>::uninitialized(G.n);
     in_frontier = sequence<atomic<bool>>::uninitialized(G.n);

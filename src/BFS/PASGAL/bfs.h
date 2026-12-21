@@ -2,7 +2,7 @@
 #include <climits>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/sequence.h"
 #include "parlay/slice.h"
 #include "utils.h"
@@ -26,7 +26,7 @@ class BFS {
   const int LOG2N;
   const size_t num_bags;
   size_t round;
-  sequence<hashbag<NodeId>> bags;
+  sequence<Bag<NodeId>> bags;
   sequence<NodeId> frontier;
   sequence<NodeId> dist;
   sequence<int> bag_id;
@@ -38,7 +38,10 @@ class BFS {
   BFS() = delete;
   BFS(const Graph &_G)
       : G(_G), LOG2N(log2_up(G.n)), num_bags(log2_up(LOCAL_QUEUE_SIZE) + 2) {
-    bags = sequence<hashbag<NodeId>>(num_bags, hashbag<NodeId>(G.n));
+    // A vertex is re-inserted whenever its distance improves after it
+    // left the frontier, so a bag can exceed n entries; keep the 2n bound
+    // that hashbag(n) provides (2n-4n slots).
+    bags = sequence<Bag<NodeId>>(num_bags, make_bag<NodeId>(G.n, 2 * G.n));
     frontier = sequence<NodeId>::uninitialized(G.n);
     dist = sequence<NodeId>::uninitialized(G.n);
     bag_id = sequence<int>::uninitialized(G.n);

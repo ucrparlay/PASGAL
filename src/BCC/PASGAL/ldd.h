@@ -4,7 +4,7 @@
 #include <iostream>
 
 #include "graph.h"
-#include "hashbag.h"
+#include "bag.h"
 #include "parlay/parallel.h"
 #include "parlay/random.h"
 #include "parlay/sequence.h"
@@ -28,7 +28,7 @@ class LDD {
   sequence<NodeId> frontier;
   sequence<bool> in_frontier;
   sequence<bool> in_next_frontier;
-  hashbag<NodeId> bag;
+  Bag<NodeId> bag;
   bool sparse;
   size_t frontier_size;
   size_t threshold;
@@ -180,7 +180,7 @@ class LDD {
   LDD(
       const Graph& _G, function<bool(NodeId, NodeId)> _pred =
                            [](NodeId, NodeId) { return true; })
-      : G(_G), bag(G.n), pred(_pred) {
+      : G(_G), bag(make_bag<NodeId>(G.n)), pred(_pred) {
     frontier = sequence<NodeId>(G.n);
     in_frontier = sequence<bool>::uninitialized(G.n);
     in_next_frontier = sequence<bool>::uninitialized(G.n);
