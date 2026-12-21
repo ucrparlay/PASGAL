@@ -2,7 +2,7 @@
 
 #include <queue>
 
-#include "connectivity.h"
+#include "union_find.h"
 #include "graph.h"
 #include "seq-bfs.h"
 

@@ -1,7 +1,7 @@
 #include <queue>
 
 #include "BFS/PASGAL/bfs.h"
-#include "connectivity.h"
+#include "union_find.h"
 #include "graph.h"
 
 template <class Graph, class NodeId = typename Graph::NodeId>
